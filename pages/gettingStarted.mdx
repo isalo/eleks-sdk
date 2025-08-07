@@ -1,0 +1,89 @@
+import { Tabs } from 'nextra/components'
+
+# Getting Started
+
+Get up and running with Eleks SDK in minutes. Follow these simple steps to integrate the SDK into your project.
+
+## Installation
+
+<Tabs items={['Java', '.NET']}>
+    <Tabs.Tab>
+        Add the following dependency to your `pom.xml`:
+
+        ```xml filename="pom.xml" copy
+        <dependency>
+            <groupId>com.eleks</groupId>
+            <artifactId>eleks-sdk</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+        ```
+
+        Or for Gradle, add to your `build.gradle`:
+
+        ```gradle filename="build.gradle" copy
+        implementation 'com.eleks:eleks-sdk:1.0.0'
+        ```
+    </Tabs.Tab>
+    <Tabs.Tab>
+        Install via NuGet Package Manager:
+
+        ```bash filename="Package Manager Console" copy
+        Install-Package Eleks.SDK
+        ```
+
+        Or via .NET CLI:
+
+        ```bash filename="Command Line" copy
+        dotnet add package Eleks.SDK
+        ```
+    </Tabs.Tab>
+</Tabs>
+
+## Quick Start Examples
+
+<Tabs items={['Java', '.NET']}>
+    <Tabs.Tab>
+        ```java filename="Main.java" copy
+        import com.eleks.sdk.EleksClient;
+        import com.eleks.sdk.models.Response;
+
+        public class Main {
+            public static void main(String[] args) {
+                // Initialize the SDK
+                EleksClient client = new EleksClient("your-api-key");
+
+                // Make a simple request
+                Response response = client.getData("user-123");
+
+                System.out.println("Status: " + response.getStatus());
+                System.out.println("Data: " + response.getData());
+            }
+        }
+        ```
+    </Tabs.Tab>
+    <Tabs.Tab>
+        ```csharp filename="Program.cs" copy
+        using Eleks.SDK;
+        using Eleks.SDK.Models;
+
+        class Program
+        {
+            static async Task Main(string[] args)
+        {
+            // Initialize the SDK
+            var client = new EleksClient("your-api-key");
+
+            // Make a simple request
+            var response = await client.GetDataAsync("user-123");
+
+            Console.WriteLine($"Status: {response.Status}");
+            Console.WriteLine($"Data: {response.Data}");
+        }
+        }
+        ```
+    </Tabs.Tab>
+</Tabs>
+
+## Configuration
+
+Both Java and .NET versions support configuration through environment variables or configuration files:

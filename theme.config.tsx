@@ -2,16 +2,16 @@ import React from 'react'
 import { DocsThemeConfig } from 'nextra-theme-docs'
 
 const config: DocsThemeConfig = {
-  logo: <span>My Project</span>,
+  logo: <span>Eleks SDK</span>,
   project: {
-    link: 'https://github.com/shuding/nextra-docs-template',
+    link: 'https://eleks-sdk.vercel.app/',
   },
   chat: {
     link: 'https://discord.com',
   },
-  docsRepositoryBase: 'https://github.com/shuding/nextra-docs-template',
+  docsRepositoryBase: 'https://github.com/isalo/eleks-sdk',
   footer: {
-    text: 'Nextra Docs Template',
+    content: 'Eleks SDK Docs Template',
   },
 }
 

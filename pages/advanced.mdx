@@ -1,3 +1,289 @@
-# Advanced
+import { Tabs } from 'nextra/components'
 
-This is the index page for the Advanced folder!
+# Advanced Features
+
+Explore powerful features and advanced configurations of Eleks SDK for more complex scenarios.
+
+## Authentication & Security
+
+<Tabs items={['Java', '.NET']}>
+    <Tabs.Tab>
+        ### OAuth 2.0 Authentication
+
+        ```java filename="OAuthExample.java" copy
+        import com.eleks.sdk.EleksClient;
+        import com.eleks.sdk.auth.OAuthConfig;
+
+        public class OAuthExample {
+            public static void main(String[] args) {
+                // Configure OAuth
+                OAuthConfig oauthConfig = new OAuthConfig.Builder()
+                .clientId("your-client-id")
+                .clientSecret("your-client-secret")
+                .scope("read write")
+                .build();
+
+                EleksClient client = new EleksClient(oauthConfig);
+
+                // Client automatically handles token refresh
+                var response = client.secureOperation("sensitive-data");
+            }
+        }
+        ```
+
+        ### Custom Headers & Interceptors
+
+        ```java filename="CustomClient.java" copy
+        EleksClient client = new EleksClient.Builder()
+            .apiKey("your-api-key")
+            .addHeader("X-Custom-Header", "value")
+            .addInterceptor(new LoggingInterceptor())
+            .timeout(Duration.ofSeconds(30))
+            .build();
+        ```
+    </Tabs.Tab>
+    <Tabs.Tab>
+        ### OAuth 2.0 Authentication
+
+        ```csharp filename="OAuthExample.cs" copy
+        using Eleks.SDK;
+        using Eleks.SDK.Auth;
+
+        class Program
+        {
+            static async Task Main(string[] args)
+            {
+                // Configure OAuth
+                var oauthConfig = new OAuthConfig
+                {
+                    ClientId = "your-client-id",
+                    ClientSecret = "your-client-secret",
+                    Scope = "read write"
+                };
+
+                var client = new EleksClient(oauthConfig);
+
+                // Client automatically handles token refresh
+                var response = await client.SecureOperationAsync("sensitive-data");
+            }
+        }
+        ```
+
+        ### Custom Headers & HTTP Client
+
+        ```csharp filename="CustomClient.cs" copy
+        var client = new EleksClient.Builder()
+            .WithApiKey("your-api-key")
+            .WithHeader("X-Custom-Header", "value")
+            .WithTimeout(TimeSpan.FromSeconds(30))
+            .WithRetryPolicy(3)
+            .Build();
+        ```
+    </Tabs.Tab>
+</Tabs>
+
+## Batch Operations
+
+<Tabs items={['Java', '.NET']}>
+    <Tabs.Tab>
+        ```java filename="BatchOperations.java" copy
+        import com.eleks.sdk.batch.BatchRequest;
+        import java.util.Arrays;
+
+        public class BatchOperations {
+            public void performBatchOperations() {
+                EleksClient client = new EleksClient("your-api-key");
+
+                // Create batch request
+                BatchRequest batch = new BatchRequest.Builder()
+                .addOperation("create", userData1)
+                .addOperation("update", userData2)
+                .addOperation("delete", "user-id-3")
+                .build();
+
+                // Execute batch
+                BatchResponse response = client.executeBatch(batch);
+
+                // Process results
+                response.getResults().forEach(result -> {
+                    System.out.println("Operation: " + result.getOperation());
+                    System.out.println("Success: " + result.isSuccess());
+                });
+            }
+        }
+        ```
+    </Tabs.Tab>
+    <Tabs.Tab>
+        ```csharp filename="BatchOperations.cs" copy
+        using Eleks.SDK.Batch;
+
+        public async Task PerformBatchOperations()
+        {
+            var client = new EleksClient("your-api-key");
+
+            // Create batch request
+            var batch = new BatchRequest.Builder()
+            .AddOperation("create", userData1)
+            .AddOperation("update", userData2)
+            .AddOperation("delete", "user-id-3")
+            .Build();
+
+            // Execute batch
+            var response = await client.ExecuteBatchAsync(batch);
+
+            // Process results
+            foreach (var result in response.Results)
+            {
+                Console.WriteLine($"Operation: {result.Operation}");
+                Console.WriteLine($"Success: {result.IsSuccess}");
+            }
+        }
+        ```
+    </Tabs.Tab>
+</Tabs>
+
+## Error Handling & Retry Policies
+
+<Tabs items={['Java', '.NET']}>
+    <Tabs.Tab>
+        ```java filename="ErrorHandling.java" copy
+        import com.eleks.sdk.exceptions.EleksException;
+        import com.eleks.sdk.retry.RetryPolicy;
+
+        public class ErrorHandling {
+            public void handleErrors() {
+                EleksClient client = new EleksClient.Builder()
+                .apiKey("your-api-key")
+                .retryPolicy(RetryPolicy.exponentialBackoff(3, 1000))
+                .build();
+
+                try {
+                    Response response = client.getData("user-123");
+                    // Handle success
+                } catch (EleksException e) {
+                    switch (e.getErrorCode()) {
+                        case RATE_LIMITED:
+                        // Wait and retry
+                        break;
+                        case UNAUTHORIZED:
+                        // Refresh auth
+                        break;
+                        default:
+                        // Log error
+                        logger.error("API Error: " + e.getMessage());
+                    }
+                }
+            }
+        }
+        ```
+    </Tabs.Tab>
+    <Tabs.Tab>
+        ```csharp filename="ErrorHandling.cs" copy
+        using Eleks.SDK.Exceptions;
+        using Eleks.SDK.Retry;
+
+        public async Task HandleErrors()
+        {
+            var client = new EleksClient.Builder()
+            .WithApiKey("your-api-key")
+            .WithRetryPolicy(RetryPolicy.ExponentialBackoff(3, TimeSpan.FromSeconds(1)))
+            .Build();
+
+            try
+            {
+                var response = await client.GetDataAsync("user-123");
+                // Handle success
+            }
+            catch (EleksException e)
+            {
+                switch (e.ErrorCode)
+                {
+                    case ErrorCode.RateLimited:
+                    // Wait and retry
+                    break;
+                    case ErrorCode.Unauthorized:
+                    // Refresh auth
+                    break;
+                    default:
+                    // Log error
+                    logger.LogError($"API Error: {e.Message}");
+                    break;
+                }
+            }
+        }
+        ```
+    </Tabs.Tab>
+</Tabs>
+
+## Streaming & Real-time Updates
+
+<Tabs items={['Java', '.NET']}>
+    <Tabs.Tab>
+        ```java filename="Streaming.java" copy
+        import com.eleks.sdk.streaming.StreamListener;
+
+        public class Streaming {
+            public void subscribeToUpdates() {
+                EleksClient client = new EleksClient("your-api-key");
+
+                StreamListener<UserEvent> listener = new StreamListener<UserEvent>() {
+                    @Override
+                    public void onEvent(UserEvent event) {
+                    System.out.println("Received event: " + event.getType());
+                    }
+
+                    @Override
+                    public void onError(Throwable error) {
+                        System.err.println("Stream error: " + error.getMessage());
+                    }
+                };
+
+                // Subscribe to user events
+                client.streamUserEvents("user-123", listener);
+            }
+        }
+        ```
+    </Tabs.Tab>
+    <Tabs.Tab>
+        ```csharp filename="Streaming.cs" copy
+        using Eleks.SDK.Streaming;
+
+        public async Task SubscribeToUpdates()
+        {
+            var client = new EleksClient("your-api-key");
+
+            // Subscribe to user events
+            await client.StreamUserEventsAsync("user-123",
+                onEvent: (UserEvent userEvent) => {
+                    Console.WriteLine($"Received event: {userEvent.Type}");
+                },
+                onError: (Exception error) => {
+                    Console.WriteLine($"Stream error: {error.Message}");
+                }
+            );
+        }
+        ```
+    </Tabs.Tab>
+</Tabs>
+
+## Performance Optimization
+
+### Connection Pooling & Caching
+
+- **Connection Reuse**: SDK automatically manages HTTP connection pooling
+- **Response Caching**: Built-in caching for frequently accessed data
+- **Compression**: Automatic GZIP compression for reduced bandwidth
+- **Async Operations**: Non-blocking operations for better performance
+
+### Best Practices
+
+- Use batch operations for multiple requests
+- Implement proper error handling and retry logic
+- Configure appropriate timeouts for your use case
+- Monitor API usage and implement rate limiting
+
+## Next Steps
+
+- Check out our [Performance Guide](./performance) for optimization tips
+- Review [Security Best Practices](./security) for production deployment
+- Explore [Integration Examples](./integrations) with popular frameworks
